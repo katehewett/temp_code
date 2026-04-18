@@ -110,7 +110,7 @@ fn_in = fin / (args.jobname+'_'+str(thisyr)+'.01.01_'+str(thisyr) + '.12.31') / 
 # could speedup by just doing one day 
 tt0 = time()
 
-# we are just going to be plotting one example in this script, 91 ~ April 1 from 2020 default    
+# we are just going to be plotting one example in this script
 ds = xr.open_dataset(fn_in, decode_times=True)  
 ot = pd.to_datetime(ds.ocean_time.values)
 SA = ds.SA.values

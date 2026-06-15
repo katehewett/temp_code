@@ -1,0 +1,79 @@
+# Supplemental notes on using the kopah file storage system
+
+## managing multiple accounts 
+A workin progress README to eventually integrate to kopah_notes.md
+
+### Text from existing s3cmd notes *(from LO/notes/kopah_notes.md)*
+
+To use this system you need to add a file ~/.s3cfg to any machine you use (klone, your laptop, etc.). The file has these lines:
+```
+[default]
+host_base = s3.kopah.orci.washington.edu
+host_bucket = s3.kopah.orci.washington.edu/%(bucket)
+use_https = True
+# Login credentials
+access_key = [get it from Parker or Kate]
+secret_key = [get it from Parker or Kate]
+```
+Note: do not use single quotes (') or double quotes (") around your access key or secret key in the .s3cfg file. The configuration parser reads everything after the equals sign (=) as the literal key value. 
+
+s3cmd is already one of the things installed by loenv.yml, and it is already on klone (so you don't need to be in loenv to use it on klone). We needed version 2.4.0 or better. 
+
+### new notes: 
+**Access to kopah:**  
+Users will need access key and secret key to access the macc group Kopah account. When Parker opened an account the secret keys were generated and <span style="background-color: #FFFF00">placed in [macc?] home directory on klone in protected file called [kopah_macc?], where macc is our "groupname" associated Hyak group."]</span> 
+
+S3 endpoint for Kopah is https://s3.kopah.uw.edu
+
+Bucket endpoint format is https://s3.kopah.uw.edu/BUCKET
+
+Where the word "BUCKET" above is replaced with the name of your storage bucket.  
+
+**Multiple users:**  
+Because Kopah uses the same backend logic as AWS S3, you can access your buckets programmatically, via command line, or through a graphical interface.  
+
+From (source #2 below), to configure multiple s3 buckets of multiple aws accounts on same server:
+
+Users can rename ~/.s3cfg to ~/.s3cfg-first  
+... rename ~/.s3cfg to ~/.s3cfg-second  
+And so on ...  
+
+The number of buckets a user can access of AWS account A (.s3cfg-first) or AWS account B (.s3cfg-second), depends on the privileges provided to access key and secret key and privileges which are defined by the policy attached to the user whose access key and secret key you are using.  
+
+If a policy which has read, write and list access of only one bucket 'Bucket-A' of an AWS account and this is the only policy attached to a user whose access key and secret key you are using then you can access only Bucket-A of that AWS account by using the access key and secret key of the user.   
+
+Once the config files are created, we can communicate with different s3 buckets of one AWS account or multiple AWS accounts.  
+
+This command will list the content of the defined s3 bucket of AWS account - A:
+```
+s3cmd ls s3://bucketname -c ~/.s3cfg-first
+```
+
+Similarly doing this will list the content of the defined s3 bucket of AWS account - B:
+```
+s3cmd ls s3://bucketname -c ~/.s3cfg-second
+```
+
+<span style="background-color: #FFFF00">**Questions for Parker:**</span>  
+(1) When providing access to macc group kopah storage, do we have different access and secret keys that change the read/write/list permissions for files?  
+
+(1b) If so, when directing people to set up their .s3cfg files should we use the format above where we have -first -second, -etc as their UW net id?  
+> Eg: Our main forecast and hindcast LO account will have the secret and access key that you sent to me. 
+>>And group members will have files named .s3cfg-[UWnetID]: 
+.s3cfg-aleeson 
+.s3cfg-dmaska 
+... etc 
+>>>And external 'share' members will have a file named .s3cfg-LO_share (or something like that)
+
+
+
+
+**A note on configuring .s3cfg files:**  
+A .s3cfg file can be created manually to match the default format above for kopah. There is also an option to configure a .s3cfg file by doing: ```s3cmd --configure``` and running thru the prompts in terminal. This doesn't match the format we have for kopah, but has options for encryption and extra security that we might want to implement(?)
+
+
+
+**Sources:**  
+1. https://hyak.uw.edu/docs/storage/kopah/
+
+2. https://linuxamination.blogspot.com/2017/12/s3cmd-configure-multiple-s3-accounts-on.html
